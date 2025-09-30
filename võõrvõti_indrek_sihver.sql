@@ -161,3 +161,49 @@ CREATE TABLE `listing_amenities` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 COMMIT;
+
+
+
+-- Lisame võõrvõtmed ja indeksid, et tagada andmete terviklikkus ja päringute optimeerimine
+
+-- --------------------------------------------------------
+-- INDEXID JA VÕÕRVÕTMED listings
+-- --------------------------------------------------------
+ALTER TABLE `listings`
+  ADD CONSTRAINT `fk_listings_host` FOREIGN KEY (`host_id`) REFERENCES `hosts`(`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_listings_city` FOREIGN KEY (`city_id`) REFERENCES `cities`(`id`),
+  ADD CONSTRAINT `fk_listings_room_type` FOREIGN KEY (`room_type_id`) REFERENCES `room_types`(`id`);
+
+CREATE INDEX `idx_listings_host_id` ON `listings`(`host_id`);
+CREATE INDEX `idx_listings_city_id` ON `listings`(`city_id`);
+CREATE INDEX `idx_listings_room_type_id` ON `listings`(`room_type_id`);
+
+-- --------------------------------------------------------
+-- INDEXID JA VÕÕRVÕTMED reviews
+-- --------------------------------------------------------
+ALTER TABLE `reviews`
+  ADD CONSTRAINT `fk_reviews_listing` FOREIGN KEY (`listing_id`) REFERENCES `listings`(`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_reviews_user` FOREIGN KEY (`reviewer_id`) REFERENCES `users`(`id`);
+
+CREATE INDEX `idx_reviews_listing_id` ON `reviews`(`listing_id`);
+CREATE INDEX `idx_reviews_reviewer_id` ON `reviews`(`reviewer_id`);
+
+-- --------------------------------------------------------
+-- INDEXID JA VÕÕRVÕTMED bookings
+-- --------------------------------------------------------
+ALTER TABLE `bookings`
+  ADD CONSTRAINT `fk_bookings_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_bookings_listing` FOREIGN KEY (`listing_id`) REFERENCES `listings`(`id`) ON DELETE CASCADE;
+
+CREATE INDEX `idx_bookings_user_id` ON `bookings`(`user_id`);
+CREATE INDEX `idx_bookings_listing_id` ON `bookings`(`listing_id`);
+
+-- --------------------------------------------------------
+-- INDEXID JA VÕÕRVÕTMED listing_amenities
+-- --------------------------------------------------------
+ALTER TABLE `listing_amenities`
+  ADD CONSTRAINT `fk_la_listing` FOREIGN KEY (`listing_id`) REFERENCES `listings`(`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_la_amenity` FOREIGN KEY (`amenity_id`) REFERENCES `amenities`(`id`) ON DELETE CASCADE;
+
+CREATE INDEX `idx_la_listing_id` ON `listing_amenities`(`listing_id`);
+CREATE INDEX `idx_la_amenity_id` ON `listing_amenities`(`amenity_id`);
