@@ -51,12 +51,25 @@ CREATE TABLE `room_types` (
 
 -- --------------------------------------------------------
 --
+-- Table structure for table `countries`
+--
+CREATE TABLE `countries` (
+  `id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` varchar(100) NOT NULL UNIQUE,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- --------------------------------------------------------
+--
 -- Table structure for table `cities`
 --
 CREATE TABLE `cities` (
   `id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` varchar(100) NOT NULL UNIQUE,
-  PRIMARY KEY (`id`)
+  `country_id` int(11) UNSIGNED NOT NULL,
+  `name` varchar(100) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `unique_city_in_country` (`country_id`, `name`),
+  CONSTRAINT `fk_city_country` FOREIGN KEY (`country_id`) REFERENCES `countries` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- --------------------------------------------------------
@@ -68,9 +81,9 @@ CREATE TABLE `listings` (
   `name` varchar(255) NOT NULL COMMENT 'Majutuse nimi',
   `host_id` int(11) UNSIGNED NOT NULL COMMENT 'Host ID',
   `city_id` int(11) UNSIGNED DEFAULT NULL COMMENT 'Linna ID',
-  `price` decimal(10,2) DEFAULT NULL COMMENT 'Hind öö kohta',
+  `price` decimal(10,2) NOT NULL CHECK (`price` >= 0) COMMENT 'Hind öö kohta',
   `room_type_id` int(11) UNSIGNED DEFAULT NULL COMMENT 'Toatüübi ID',
-  `accommodates` int(11) DEFAULT NULL COMMENT 'Max külalised',
+  `accommodates` int(11) NOT NULL CHECK (`accommodates` >= 1) COMMENT 'Max külalised',
   `bedrooms` int(11) DEFAULT NULL COMMENT 'Magamistubade arv',
   `beds` int(11) DEFAULT NULL COMMENT 'Voodite arv',
   PRIMARY KEY (`id`),
@@ -113,7 +126,7 @@ CREATE TABLE `bookings` (
   `listing_id` int(11) UNSIGNED NOT NULL COMMENT 'Majutuse ID',
   `check_in` date NOT NULL,
   `check_out` date NOT NULL,
-  `guests` int(11) NOT NULL COMMENT 'Külaliste arv',
+  `guests` int(11) NOT NULL CHECK (`guests` >= 1) COMMENT 'Külaliste arv',
   `status` enum('pending','confirmed','cancelled') NOT NULL DEFAULT 'pending',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
@@ -121,8 +134,7 @@ CREATE TABLE `bookings` (
   KEY `listing_id` (`listing_id`),
   CONSTRAINT `fk_bookings_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_bookings_listing` FOREIGN KEY (`listing_id`) REFERENCES `listings` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `chk_booking_dates` CHECK (`check_out` > `check_in`),
-  CONSTRAINT `chk_booking_guests` CHECK (`guests` <= (SELECT accommodates FROM listings WHERE listings.id = listing_id))
+  CONSTRAINT `chk_booking_dates` CHECK (`check_out` > `check_in`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- --------------------------------------------------------
